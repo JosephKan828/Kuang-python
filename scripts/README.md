@@ -353,6 +353,64 @@ right. It chooses the fastest-growing mode at each wavenumber, preferring the
 positive-speed member when conjugates tie. Physical branches may switch as k
 changes. Negative growth rates remain visible. The figures are PNG and PDF.
 
+## Dispersion notebook without a simulation
+
+Open [`DispersionRelation.ipynb`](DispersionRelation.ipynb), edit **Configuration**
+and **Matrix input**, and run all cells. It uses the physical parameters in
+`src/Configuration/Params.py` and the wavenumbers in `Domain.py`. All new
+dispersion and coefficient-loading functions, including numerical checks, are
+defined in the notebook; no additional analysis modules are required. Its local
+`AnalysisDomain` supports zero wavenumber without editing `Domain.py`. Physical
+coefficients default to `Params.py`. Edit the `parameter_settings` named tuple
+in Configuration, e.g. `parameter_settings = ParameterSettings(epsilon=0.2, rq=0.6)`.
+The template includes all physical coefficients, and omitted fields retain their
+defaults. `ParameterSettings()` keeps every original value. The compute cell
+passes the tuple using `configured_operator(experiment, **parameter_settings._asdict())`.
+Direct keyword calls are also supported; `configured_operator()` uses the first
+experiment with all original physical coefficients. Each call creates a fresh
+operator and records its effective parameters. It assembles
+only the linear matrices; it does not initialize or integrate the model and
+does not require saved simulation output. The legacy TOML file is not loaded.
+
+The notebook compares Q and w cases for `all_dates_2013_2017`, `event_selected`,
+and `all_dates_2007_2010` against `NoRad`. It reads the three
+`radiation_parameters.json` bundles under
+`/home/b11209013/KW_CloudSat/Files/Kuang_coefficients`, with an explicitly pinned
+all-date runs/strategies and event-selected band in Configuration. Both event-selected
+schemes are included. `Q` uses moisture feedback (`rad_scheme="q"`), and `w` uses
+circulation feedback. Radiative cases use full-strength LW + SW; only `NoRad`
+has `rad_scaling=0.0`. The full suite therefore requires the two-way model.
+
+Each case starts from `parameter_settings` and replaces its radiation fields
+with the imported coefficients. The files take precedence over shared radiation
+values, while shared nonradiative changes still apply. Coefficients are already
+projected and normalized for the model; no additional humidity conversion or
+day/night weighting is applied. Source normalization metadata and SHA-256 hashes
+are retained. The event-selected fit's k=1–13 band does not restrict the diagnostic
+wavenumber grid; set `domain.nondim_k` explicitly to do so.
+
+Following the analysis notebook in `v0.1.0_Analysis/two_way`, it shows
+dominant and fastest eastward growth rates and speeds across the configured grid
+and at a reference wavenumber. Missing eastward modes are shown as unavailable,
+decaying modes remain visible, and zero-wavenumber phase speeds are undefined.
+
+Replace `matrix_at_k` to enter a matrix using the configured parameters, or
+provide `matrix_inputs[name]` as a callable `A(k)`, a stack shaped
+`(number of wavenumbers, state, state)`, or a single square matrix. A single
+matrix is reused at each wavenumber; supply its dependence on `k` for a
+dispersion curve. The notebook's `diagnose_dispersion` function accepts all
+three forms of matrix input.
+
+The notebook displays effective parameters and checks eigenpair residuals.
+Matrices and eigenmode arrays remain available in `results`, and effective
+settings in `parameter_snapshots` and `experiment_parameter_settings`.
+Export is disabled by default, so running the notebook creates no separate
+result files. With `save_outputs=True`, it exports PNG/PDF figures, CSV comparison and curve
+tables, matrix/eigenpair NPZ files, and a source manifest to
+`output/dispersion_relation/kuang_coefficients/`. Use a Jupyter kernel with the packages in
+`requirements.txt`; the existing `atmos-env` environment also includes Jupyter
+and IPython.
+
 ## Individual stages
 
 ```bash

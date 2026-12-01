@@ -381,6 +381,17 @@ schemes are included. `Q` uses moisture feedback (`rad_scheme="q"`), and `w` use
 circulation feedback. Radiative cases use full-strength LW + SW; only `NoRad`
 has `rad_scaling=0.0`. The full suite therefore requires the two-way model.
 
+An additional comparison varies `rad_scalings = (1.0, 0.1, 0.01)` within each
+fixed parameterization, including its zero-radiation limit. It shows dominant
+and eastward growth rates and phase speeds, plus sampled growth maxima. Edit
+`scaling_experiment_names` to select a subset of the six cases. Coefficients,
+schemes, LW/SW weights, physical parameters, and the grid stay fixed within each
+sweep. The arrays and effective settings are retained in
+`scaling_results[name][strength]` and `scaling_parameter_snapshots[name][strength]`.
+For custom matrices, express the strength dependence in `matrix_at_k` using
+`experiment["rad_scaling"]`; cases with fixed `matrix_inputs` overrides must be
+excluded from the sweep.
+
 Each case starts from `parameter_settings` and replaces its radiation fields
 with the imported coefficients. The files take precedence over shared radiation
 values, while shared nonradiative changes still apply. Coefficients are already
@@ -407,7 +418,10 @@ settings in `parameter_snapshots` and `experiment_parameter_settings`.
 Export is disabled by default, so running the notebook creates no separate
 result files. With `save_outputs=True`, it exports PNG/PDF figures, CSV comparison and curve
 tables, matrix/eigenpair NPZ files, and a source manifest to
-`output/dispersion_relation/kuang_coefficients/`. Use a Jupyter kernel with the packages in
+`output/dispersion_relation/kuang_coefficients/`. The strength sweep adds
+`rad_scaling_XX.png/pdf`, `rad_scaling_curves.csv`, `rad_scaling_peaks.csv`, and
+per-strength NPZ files with manifest entries under `rad_scaling_comparison`.
+Use a Jupyter kernel with the packages in
 `requirements.txt`; the existing `atmos-env` environment also includes Jupyter
 and IPython.
 

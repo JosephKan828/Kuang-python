@@ -9,21 +9,36 @@ simulation files and selected exports are not changed.
 
 1. Export the intended runs with `Identify_Eastward.ipynb`.
 2. In `Composite.ipynb`, set `EXPS` and `FILES` to those selected exports. The
-   existing configured run IDs are retained; select the regenerated IDs explicitly.
-3. For each radiation experiment, set `experiment` and `data_path` in
-   `CalcRadiation.ipynb` to match the composite configuration, then run all cells.
-   Labels such as `Rad/w` and `Rad/q_0_1` are supported. The saved run controls the
-   radiation scheme, strength, LW/SW weights, coefficients, grid, and density.
-4. Run `Composite.ipynb` from the first cell through the output cell.
-5. Reload the resulting NPZ archives in `Exp_Compare.ipynb`. Its existing `NoRad`
-   and `Rad` comparison configuration is retained; comparing other labels also
-   requires updating that notebook's experiment choices and input paths.
+   current defaults match `Identify_Eastward.ipynb`: `NoRad` run
+   `2026-12-07-09-28-23-005657222-178492` and `Rad/w` run
+   `2026-12-07-10-27-31-480694295-3101609`.
+3. Run `Composite.ipynb` from the first cell through the output cell. It reads
+   the selected `State.h5` exports and reconstructs both the modal fields and
+   radiation using the saved run settings. The
+   current archives are `output/v0.1.0/NoRad.npz` and
+   `output/v0.1.0/Rad/w.npz`; experiment subdirectories are preserved.
+4. Run `Exp_Compare.ipynb` to compare `NoRad` with `Rad/w` from the same December 7
+   runs. Its first configuration cell lists the run IDs and `skip_days`; keep
+   these synchronized with Composite when changing experiments. It loads only
+   `NoRad.npz` and `Rad/w.npz`, validates their grids, retained times and centered
+   column heating against the selected states, and uses those same State files
+   for both Fourier amplitude plots. Figure and CSV names use `NoRad_Rad_w` to
+   distinguish these comparisons from older `NoRad_Rad` exports.
 
-Old radiation profiles must be regenerated: the composite loader rejects files
-without the matching phase-centering and selection metadata. Radiation writing
-uses a temporary file and replaces the prior output after completion. Composite
-NPZ field names and units remain unchanged. Old embedded outputs in the two
-modified notebooks have been cleared because they show the previous method.
+`Identify_Eastward.ipynb` exports `State.h5`, `FourierState.h5`, and
+`GalerkinState.h5` for each selected run. A separate radiation-profile file is
+optional. To cache radiation profiles, set `experiment` and `data_path` in
+`CalcRadiation.ipynb` to match the composite configuration, then run all cells.
+Its defaults match the current `Rad/w` run. The saved run controls the radiation
+scheme, strength, LW/SW weights, coefficients, grid, and density. Profiles are
+saved as `Radiation/<experiment>/<run_id>_Radiation.h5`, preserving the full
+experiment path, including `Rad/w`.
+
+Existing cached profiles are validated before loading; files without matching
+phase-centering and selection metadata must be regenerated. When no cache is
+present, `Composite.ipynb` calculates radiation directly from the selected states.
+Radiation cache writing uses a temporary file and replaces the prior output after
+completion. Composite NPZ field names and units remain unchanged.
 
 ## Centering convention
 

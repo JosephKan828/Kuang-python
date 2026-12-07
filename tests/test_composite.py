@@ -241,21 +241,35 @@ class CompositeTests(unittest.TestCase):
             "load_daily_state": load_daily_state,
             "reconstruct_centered_fields": reconstruct_centered_fields,
             "heating_phase_rotation": heating_phase_rotation,
+            "radiation_coefficients": radiation_coefficients,
+            "reconstruct_coefficient": reconstruct_coefficient,
             "validate_radiation_profiles": validate_radiation_profiles,
             "active_exps": ["Rad/q_test"], "radiation_exps": ["Rad/q_test"],
             "run_paths": {"Rad/q_test": self.selected},
             "radiation_path": self.root / "Radiation", "skip_days": 0,
         }
-        output = self.root / f"Radiation/Rad/q_test_{self.selected.name}_Radiation.h5"
-        save_radiation_profiles(self.state, output)
+        output = self.root / "Radiation/Rad/q_test" / f"{self.selected.name}_Radiation.h5"
+        # Identify_Eastward exports states without a separate radiation cache.
         for index in (6, 9, 11, 13, 15, 18, 20, 22, 24):
             exec(compile("".join(notebook["cells"][index]["source"]),
                          f"Composite.ipynb cell {index}", "exec"), namespace)
+        self.assertFalse(output.exists())
         result = namespace["composite_results"]["Rad/q_test"]
         self.assertEqual(result["valid_samples"], 4)
         for name in ("J", "T", "w", "N2", "N2_anom", "eape_gen", "eape_gen_T2_J2", "LW", "SW"):
             self.assertEqual(result["fields"][name].shape, (self.state.x.size, self.state.z.size))
             self.assertTrue(np.all(np.isfinite(result["fields"][name])))
+        # A cache generated later must produce the same radiation and composites.
+        radiation = {name: namespace["data"]["Rad/q_test"][name].copy()
+                     for name in ("LW1", "LW2", "SW1", "SW2")}
+        save_radiation_profiles(self.state, output)
+        for index in (15, 24):
+            exec(compile("".join(notebook["cells"][index]["source"]),
+                         f"Composite.ipynb cell {index}", "exec"), namespace)
+        for name, expected in radiation.items():
+            assert_allclose(namespace["data"]["Rad/q_test"][name], expected)
+        for name, expected in result["fields"].items():
+            assert_allclose(namespace["composite_results"]["Rad/q_test"]["fields"][name], expected)
         # Only the output destination is changed when executing the save cell.
         save_code = "".join(notebook["cells"][30]["source"]).replace(
             '/home/b11209013/Kuang-python/v0.1.0_Analysis/output/v0.1.0', str(self.root / "composites"),

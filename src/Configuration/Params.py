@@ -147,19 +147,19 @@ class Radiation:
         combining their corresponding LW and SW coefficients.
     """
 
-    alpha11_LW: float = 0.0335
-    alpha21_LW: float = 0.0455
-    alpha12_LW: float = -0.0414
-    alpha22_LW: float = -0.0291
-    beta1_LW: float = 0.84807
-    beta2_LW: float = 2.5002
+    alpha11_LW: float = 0.0311296294376
+    alpha21_LW: float = 0.0432622279458
+    alpha12_LW: float = -0.0384781778056
+    alpha22_LW: float = -0.0270957830764
+    beta1_LW: float = 0.749693516959
+    beta2_LW: float = 7.97941311279
 
-    alpha11_SW: float = 0.0130
-    alpha21_SW: float = -0.0371
-    alpha12_SW: float = -0.00508
-    alpha22_SW: float = 0.0378
-    beta1_SW: float = 0.767915
-    beta2_SW: float = -1.2814
+    alpha11_SW: float = 0.00996049797523
+    alpha21_SW: float = -0.024374325213
+    alpha12_SW: float = -0.00216776586611
+    alpha22_SW: float = 0.0264179115793
+    beta1_SW: float = 1.30603505427
+    beta2_SW: float = -2.40603892888
 
     @property
     def alpha11(self) -> float:

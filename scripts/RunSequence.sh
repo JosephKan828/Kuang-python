@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
-# Run four simulations one after another, entering the Gmail app password once.
-# Before running, edit the email addresses and the four commands below.
+# Run three simulations one after another, entering the Gmail app password once.
+# Before running, check the email addresses and the three commands below.
 # Activate your Python environment first, then run from the project root:
 #   conda activate atmos-env
-#   bash script/RunSequence.sh
+#   bash scripts/RunSequence.sh
 # Run this file with Bash; do not source it into your terminal.
 
 # Stop the sequence if a model command fails. An email failure alone does not
@@ -28,12 +28,12 @@ export KUANG_SMTP_USER='josephyck0828@gmail.com'
 export KUANG_NOTIFY_EMAIL='josephyck0828@gmail.com'
 
 if [[ "$KUANG_SMTP_USER" == 'YOUR_SENDING_ACCOUNT@gmail.com' ]]; then
-  printf 'Edit KUANG_SMTP_USER in script/RunSequence.sh before running.\n' >&2
+  printf 'Edit KUANG_SMTP_USER in scripts/RunSequence.sh before running.\n' >&2
   exit 2
 fi
 
 # Enter the SENDING account's Gmail app password at the hidden prompt once.
-# It is exported to all four runs and removed when this script exits.
+# It is exported to all three runs and removed when this script exits.
 trap 'unset KUANG_SMTP_PASSWORD' EXIT
 if ! IFS= read -r -s -p 'Gmail app password: ' KUANG_SMTP_PASSWORD </dev/tty; then
   printf '\nCould not read the password. Run this script in an interactive terminal.\n' >&2
@@ -46,7 +46,7 @@ export KUANG_SMTP_PASSWORD
 # test Gmail authentication; an invalid configuration stops the sequence.
 "${PYTHON:-python}" "$project_root/scripts/EmailNotification.py" --check-config
 
-# EDIT THESE FOUR COMMANDS to use your own simulation settings.
+# EDIT THESE THREE COMMANDS to change the simulation settings.
 # Keep bash "$pipeline" at the beginning of each line.
 # Do not add --prompt-email-password: the password is already shared above.
 # Do not add & at the end: each run should finish before the next starts.
@@ -63,12 +63,25 @@ export KUANG_SMTP_PASSWORD
 #   --plot                Also generate eigen-analysis figures.
 # See all options with: bash scripts/RunScript.sh --help
 #
-# Each successful run attempts one completion email. By default, its results go
-# into a new output/pipeline/TIMESTAMP/ directory. To choose a different parent,
-# add, for example, --output-dir output/experiment1 to a command.
-bash "$pipeline" --model two-way --rad-scaling 0.0 --seed 42
-bash "$pipeline" --model two-way --rad-scaling 0.5 --seed 42
-bash "$pipeline" --model two-way --rad-scaling 1.0 --seed 42
-bash "$pipeline" --model two-way --rad-scaling 2.0 --seed 42
+# Each successful run attempts one completion email to KUANG_NOTIFY_EMAIL.
+# Results go into a new TIMESTAMP/ subfolder under each --output-dir below.
 
-printf '\nAll four simulations completed.\n'
+# Experiment 1: No radiation feedback.
+bash "$pipeline" --model two-way \
+  --notify-email "$KUANG_NOTIFY_EMAIL" \
+  --rad-scaling 0.0 \
+  --output-dir /work/b11209013/Kuang-python/v0.1.0/two-way/NoRad
+
+# Experiment 2: Circulation-based feedback, scaling 1.0.
+bash "$pipeline" --model two-way \
+  --notify-email "$KUANG_NOTIFY_EMAIL" \
+  --rad-scheme w --rad-scaling 1.0 \
+  --output-dir /work/b11209013/Kuang-python/v0.1.0/two-way/Rad/w
+
+# Experiment 3: Moisture-based feedback, scaling 0.1.
+bash "$pipeline" --model two-way \
+  --notify-email "$KUANG_NOTIFY_EMAIL" \
+  --rad-scheme q --rad-scaling 0.1 \
+  --output-dir /work/b11209013/Kuang-python/v0.1.0/two-way/Rad/q_0_1
+
+printf '\nAll three simulations completed.\n'

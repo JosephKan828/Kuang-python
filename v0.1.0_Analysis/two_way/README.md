@@ -38,7 +38,19 @@ Existing cached profiles are validated before loading; files without matching
 phase-centering and selection metadata must be regenerated. When no cache is
 present, `Composite.ipynb` calculates radiation directly from the selected states.
 Radiation cache writing uses a temporary file and replaces the prior output after
-completion. Composite NPZ field names and units remain unchanged.
+completion. Composite NPZ field names are preserved. The EAPE generation fields
+now retain the original heating units, K/day; regenerate older W/kg archives
+before comparing them. The comparison notebook validates this scaling.
+
+## EAPE generation units
+
+`eape_gen` is `Gamma_d / (Gamma_d - GammaT) * T_prime * J_prime / Tmean`,
+where `Gamma_d = g / cp`, `T_prime = T1 + T2` is in K, and
+`J_prime = J1 + J2` is the original convective-heating tendency in K/day.
+`eape_gen_T2_J2` uses only `T2 * J2` with the same normalization. Both diagnostics
+are in K/day and express EAPE generation normalized by heat capacity. They
+include convective heating only. Multiplying by `cp / 86400` converts them to
+W/kg. The unnormalized `conv_gen` products remain in K²/day.
 
 ## Centering convention
 

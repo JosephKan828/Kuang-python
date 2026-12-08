@@ -58,7 +58,8 @@ class ExperimentComparisonTests(unittest.TestCase):
         coefficients["J2"] *= 0.3j
         self.state = DailyState(
             self.root, self.root / "Metadata.h5", {},
-            {"g": 9.81, "cp": 1004., "GammaT": 0.0065, "rho": np.linspace(1.2, 0.25, z.size)},
+            {"g": 9.81, "cp": 1004., "GammaT": 0.0065, "Tmean": 300 - 0.0065 * z,
+             "rho": np.linspace(1.2, 0.25, z.size)},
             coefficients, np.linspace(-2e7, 2e7, 401), z, np.array([19.375, 20.375, 21.375]),
             np.array([1, 4]), 5.086342229199372, 4320000., "w", 1., 1., 1.,
         )
@@ -66,8 +67,18 @@ class ExperimentComparisonTests(unittest.TestCase):
         self.result = {name: value[:, 1:].mean(axis=(0, 1)) for name, value in centered.items()}
         for name in ("J", "T", "w"):
             self.result[name] = self.result[name + "1"] + self.result[name + "2"]
-        for name in ("N2", "N2_anom", "conv_gen", "eape_gen", "eape_gen_T2_J2"):
+        for name in ("N2", "N2_anom"):
             self.result[name] = np.zeros((self.state.x.size, z.size))
+        for diagnostic, t, j in (
+            ("conv_gen", centered["T1"] + centered["T2"], centered["J1"] + centered["J2"]),
+            ("conv_gen_T2_J2", centered["T2"], centered["J2"]),
+        ):
+            self.result[diagnostic] = (t[:, 1:] * j[:, 1:]).mean(axis=(0, 1))
+        background = self.state.background
+        factor = 1 / ((1 - background["cp"] * background["GammaT"] / background["g"])
+                      * background["Tmean"])
+        self.result["eape_gen"] = self.result["conv_gen"] * factor
+        self.result["eape_gen_T2_J2"] = self.result["conv_gen_T2_J2"] * factor
         self.result.update(x=self.state.x, z=z, x_relative=self.state.x_relative, time=self.state.time[1:])
         self.namespace = load_helpers()
 
@@ -110,6 +121,14 @@ class ExperimentComparisonTests(unittest.TestCase):
         del incomplete["eape_gen"]
         with self.assertRaisesRegex(ValueError, "eape_gen"):
             self.namespace["validate_composite_against_state"](incomplete, self.state, 20.)
+
+    def test_rejects_former_energy_units_for_either_generation_field(self):
+        for name in ("eape_gen", "eape_gen_T2_J2"):
+            with self.subTest(name=name):
+                stale = deepcopy(self.result)
+                stale[name] *= self.state.background["cp"] / 86400
+                with self.assertRaisesRegex(ValueError, f"{name} must use heating in K/day"):
+                    self.namespace["validate_composite_against_state"](stale, self.state, 20.)
 
     def test_fourier_amplitudes_use_the_same_members_and_avoid_phase_cancellation(self):
         paths = {exp: self.root / f"{exp}/State.h5" for exp in ("NoRad", "Rad/w")}

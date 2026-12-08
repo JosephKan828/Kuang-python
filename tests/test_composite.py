@@ -259,6 +259,18 @@ class CompositeTests(unittest.TestCase):
         for name in ("J", "T", "w", "N2", "N2_anom", "eape_gen", "eape_gen_T2_J2", "LW", "SW"):
             self.assertEqual(result["fields"][name].shape, (self.state.x.size, self.state.z.size))
             self.assertTrue(np.all(np.isfinite(result["fields"][name])))
+        # APE generation retains K/day heating and the prescribed dry stability.
+        # The expected value uses the member/day product, including cross modes.
+        centered = namespace["data"]["Rad/q_test"]
+        background = self.state.background
+        stability = 1 - background["cp"] * background["GammaT"] / background["g"]
+        for diagnostic, t, j in (
+            ("eape_gen", centered["T1"] + centered["T2"], centered["J1"] + centered["J2"]),
+            ("eape_gen_T2_J2", centered["T2"], centered["J2"]),
+        ):
+            expected = (t * j).mean(axis=(0, 1)) / (stability * background["Tmean"])
+            self.assertGreater(np.max(np.abs(expected)), 0)
+            assert_allclose(result["fields"][diagnostic], expected, rtol=1e-12, atol=0)
         # A cache generated later must produce the same radiation and composites.
         radiation = {name: namespace["data"]["Rad/q_test"][name].copy()
                      for name in ("LW1", "LW2", "SW1", "SW2")}

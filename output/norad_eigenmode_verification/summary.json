@@ -1,0 +1,162 @@
+{
+  "model_type": "two-way",
+  "rad_scaling": 0.0,
+  "method": "At each wavenumber solve A(k) v = lambda v; maximize Re(lambda) over all six modes, then maximize over wavenumber.",
+  "convention": "exp(i*k*x/L_ref + lambda*t/T_ref); L_ref=4320000 m; T_ref=86400 s. Zonal wavenumber n=k*Xmax/(2*pi*L_ref).",
+  "current_grid_peak_index_zero_based": 15,
+  "current_grid_peak": {
+    "zonal_wavenumber": 7.5,
+    "dimensionless_angular_k": 5.0863422291993725,
+    "dimensional_angular_k_m_inverse": 1.1773940345368917e-06,
+    "growth_day_inverse": 0.12818785309518815,
+    "efolding_days": 7.801051159328118,
+    "wavelength_km": 5336.518720897862,
+    "selected_eastward_speed_m_s": 20.84024807922741,
+    "eigenvalues_real_imag": [
+      [
+        0.12818785309518815,
+        2.12001267744731
+      ],
+      [
+        0.12818785309518815,
+        -2.12001267744731
+      ],
+      [
+        -0.2707591226138069,
+        0.0
+      ],
+      [
+        -2.8260729854027082,
+        2.993557048401214
+      ],
+      [
+        -2.8260729854027082,
+        -2.993557048401214
+      ],
+      [
+        -9.053470612771156,
+        0.0
+      ]
+    ],
+    "phase_speeds_m_s": [
+      -20.84024807922741,
+      20.84024807922741,
+      -0.0,
+      -29.427404935672424,
+      29.427404935672424,
+      -0.0
+    ],
+    "max_relative_eigenpair_residual": 2.396610553177454e-16
+  },
+  "continuous_peak_within_0_to_30": {
+    "zonal_wavenumber": 7.482270175401462,
+    "dimensionless_angular_k": 5.074318235123126,
+    "dimensional_angular_k_m_inverse": 1.1746107025747976e-06,
+    "growth_day_inverse": 0.12818852245096896,
+    "efolding_days": 7.801010424958223,
+    "wavelength_km": 5349.164019539897,
+    "selected_eastward_speed_m_s": 20.83363964649186,
+    "eigenvalues_real_imag": [
+      [
+        0.12818852245096896,
+        2.1143303512435554
+      ],
+      [
+        0.12818852245096896,
+        -2.1143303512435554
+      ],
+      [
+        -0.27078775668366184,
+        0.0
+      ],
+      [
+        -2.8206222408471158,
+        2.9833651499863896
+      ],
+      [
+        -2.8206222408471158,
+        -2.9833651499863896
+      ],
+      [
+        -9.064344806524062,
+        0.0
+      ]
+    ],
+    "phase_speeds_m_s": [
+      -20.83363964649186,
+      20.83363964649186,
+      -0.0,
+      -29.39670919076678,
+      29.39670919076678,
+      -0.0
+    ],
+    "max_relative_eigenpair_residual": 4.595030749573969e-16
+  },
+  "refinement": {
+    "scan_min": 0.0,
+    "scan_max": 30.0,
+    "scan_spacing": 0.01,
+    "bounded_optimizer_interval": [
+      7.47,
+      7.49
+    ]
+  },
+  "relative_growth_increase_from_refinement": 5.22167868988177e-06,
+  "direction_note": "The fastest growing conjugate pair has identical growth and opposite phase speeds; positive phase speed is selected by the existing diagnosis.",
+  "max_relative_eigenpair_residual_on_current_grid": 9.560111607230976e-16,
+  "saved_run_checks": [
+    {
+      "run_id": "2026-12-07-09-28-23-005657222-178492",
+      "directory": "/work/b11209013/Kuang-python/v0.1.0/two-way/NoRad/2026-12-07-09-28-23-005657222-178492",
+      "eigenvalues_growth_phase_speeds_and_selected_modes_match_current_source_exactly": true,
+      "max_absolute_growth_difference": 0.0
+    },
+    {
+      "run_id": "2026-11-24-15-07-33-697181345-3110774",
+      "directory": "/work/b11209013/Kuang-python/v0.1.0/two-way/NoRad/2026-11-24-15-07-33-697181345-3110774",
+      "eigenvalues_growth_phase_speeds_and_selected_modes_match_current_source_exactly": true,
+      "max_absolute_growth_difference": 0.0
+    }
+  ],
+  "neighbor_growth_rates_day_inverse": {
+    "7.0": 0.12767316735836104,
+    "7.5": 0.12818785309518815,
+    "8.0": 0.12764071651248898
+  },
+  "nonradiative_parameters": {
+    "Dynamics": {
+      "c1": 1.0,
+      "c2": 0.5,
+      "epsilon": 0.1
+    },
+    "Moisture": {
+      "a1": 1.4,
+      "a2": 0.0,
+      "d1": 1.1,
+      "d2": -1.0,
+      "m1": 0.3,
+      "m2": 1.0
+    },
+    "Convection": {
+      "F": 4.0,
+      "b1": 1.0,
+      "b2": 2.0,
+      "f": 0.5,
+      "tau": 0.08333333333333333,
+      "r0": 1.0,
+      "rq": 0.7
+    }
+  },
+  "source_sha256": {
+    "src/Configuration/Params.py": "90825916e9ca1fc8a666d327152580b0a717fef643b7355489dfbd4e1c96e7d2",
+    "src/Configuration/Domain.py": "0e79f530c86e0caf817653e953215e1debf21ad7b1a2302477848bdd2b17ade8",
+    "src/ModelCalculation/Operators.py": "f7621cff04a63a1d570e927498ecca11a537c85cf47299bcdaa40eb251eda7a0",
+    "src/SimulationAnalysis/EigenModes.py": "3db8698ecee082da6b1a7b4f3fc8ffaed5eec229c8d619166b5018c7edd90f3f"
+  },
+  "python_executable": "/work/b11209013/external/miniconda3/envs/atmos-env/bin/python",
+  "package_versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "h5py": "3.16.0"
+  }
+}
